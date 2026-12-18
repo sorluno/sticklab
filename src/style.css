@@ -143,6 +143,8 @@ h3 { font-size: 14px; font-weight: 600; margin-bottom: -10px }
 .map-row { display: grid; grid-template-columns: 1fr 1.3fr 65px; gap: 10px; align-items: center }
 .map-row select { font-family: var(--mono) }
 .map-row code { text-align: right }
+.axis-reverse { grid-column: 2 / -1; display: flex; align-items: center; gap: 6px; font-size: 12px }
+.axis-reverse input { accent-color: var(--green) }
 .end { justify-content: flex-end; gap: 8px; margin-top: 6px }
 .source, .waiting { height: auto; padding: 14px; justify-content: flex-start; gap: 12px; text-align: left; white-space: normal; overflow-wrap: anywhere }
 .source small { display: block; margin-top: 4px }

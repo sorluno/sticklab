@@ -6,6 +6,8 @@ import { demo, describe, type Pad } from './input'
 import { useMonitor, type Monitor } from './useMonitor'
 import { resultsData, trace } from './export'
 import { Compare } from './Diagnostics'
+import { Dashboard } from './Monitor'
+import { analyze } from './analysis'
 import type { Result } from './analysis'
 
 const mapping = { Roll: 0, Pitch: 1, Yaw: 3, Throttle: 2 }
@@ -15,6 +17,60 @@ let root: Root, monitor: Monitor
 let clock: number
 const callbacks = new Map<number, FrameRequestCallback>()
 const getGamepads = vi.fn(() => pads)
+
+it('draws Mode 2 markers on the correct axes after manual mapping', () => {
+  const manual = { Roll: 4, Pitch: 6, Yaw: 5, Throttle: 2 }
+  connect({ ...radio, axes: [0, 0, .75, 0, .125, .5, .25, 0] })
+  act(() => monitor.saveMapping(manual))
+
+  const view = document.createElement('div')
+  const dashboard = createRoot(view)
+  const contexts: Record<string, { translate: ReturnType<typeof vi.fn> }> = {}
+  vi.stubGlobal('ResizeObserver', class {
+    observe() {}
+    disconnect() {}
+  })
+  vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect')
+    .mockReturnValue(new DOMRect(0, 0, 202, 202))
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+    const label = this.getAttribute('aria-label')!
+    const context = contexts[label] ??= { translate: vi.fn() }
+    return new Proxy(context, {
+      get: (target, key) => Reflect.get(target, key) ?? (() => {}),
+    })
+  } as unknown as typeof HTMLCanvasElement.prototype.getContext)
+
+  try {
+    act(() => dashboard.render(<Dashboard m={monitor}/>))
+    expect(contexts['L stick position. X: Yaw, Y: Throttle'].translate).toHaveBeenLastCalledWith(50, -75)
+    expect(contexts['R stick position. X: Roll, Y: Pitch'].translate).toHaveBeenLastCalledWith(12.5, -25)
+
+    pads = [{ ...radio, axes: [0, 0, -.75, 0, .125, -.5, .25, 0] }]
+    tick()
+    act(() => monitor.saveMapping(manual, { Yaw: true, Throttle: true }))
+    act(() => dashboard.render(<Dashboard m={monitor}/>))
+    expect(contexts['L stick position. X: Yaw, Y: Throttle'].translate).toHaveBeenLastCalledWith(50, -75)
+    expect(contexts['R stick position. X: Roll, Y: Pitch'].translate).toHaveBeenLastCalledWith(12.5, -25)
+  } finally {
+    act(() => dashboard.unmount())
+  }
+})
+
+it('keeps samples, measurement signs and export intact when display direction changes', () => {
+  connect({ ...radio, axes: [-.5, .25, -.75, .125] })
+  const raw = () => trace(monitor.history, radio.id, monitor.source, monitor.mapping, false)
+  const metrics = () => analyze('Center offset', monitor.history, monitor.mapping, 'Roll')
+  act(() => monitor.saveMapping(mapping))
+  tick()
+  const before = raw()
+  const beforeMetrics = metrics()
+  act(() => monitor.saveMapping(mapping, { Roll: true, Pitch: true, Throttle: true, Yaw: true }))
+  expect(monitor.reversedAxes).toEqual({ Roll: true, Pitch: true, Throttle: true, Yaw: true })
+  expect(monitor.mapping).toEqual(mapping)
+  expect(raw()).toBe(before)
+  expect(metrics()).toEqual(beforeMetrics)
+  expect(monitor.frame.axes).toEqual([-.5, .25, -.75, .125])
+})
 
 function Probe() {
   monitor = useMonitor()

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { analyze, maxGapMs, validAxes, validMapping, type Frame, type Mapping, type Result, type Kind, type Phase, type Channel } from './analysis'
 import { demo, describe, initialMapping, readPads, sameDevice, simulatedTest, synthetic, type Device, type Pad } from './input'
+import type { ReversedAxes } from './stickView'
 
 export const durations: Record<Kind, number> = {
   'Center offset': 5, 'Jitter & stability': 5, 'Full range': 12, 'Cross-axis movement': 8,
@@ -13,13 +14,14 @@ export function useMonitor() {
   const [pads, setPads] = useState<Device[]>([])
   const [frame, setFrame] = useState(empty)
   const [mapping, setMapping] = useState(initialMapping(8))
+  const [reversedAxes, setReversedAxes] = useState<ReversedAxes>({})
   const [error, setError] = useState('')
   const [apiError, setApiError] = useState('')
   const [run, setRun] = useState<Run | null>(null)
   const [sessions, setSessions] = useState<Record<Result['source'], Result[]>>({ Gamepad: [], Synthetic: [] })
   const [confirmed, setConfirmed] = useState(false)
   const history = useRef<Frame[]>([])
-  const mappings = useRef(new Map<string, Mapping>())
+  const mappings = useRef(new Map<string, { mapping: Mapping; reversed: ReversedAxes }>())
   // On reconnect, never silently pick another controller just because it took the same slot.
   const auto = useRef<'discover' | 'manual' | { id: string; interrupted: boolean }>('discover')
   const demoMode = device === demo
@@ -37,17 +39,20 @@ export function useMonitor() {
     history.current = []
     setFrame(empty)
     setDevice(next)
-    if (next) setMapping(mappings.current.get(key(next)) ?? initialMapping(next.count))
+    const saved = next && mappings.current.get(key(next))
+    setReversedAxes(saved ? saved.reversed : {})
+    if (next) setMapping(saved ? saved.mapping : initialMapping(next.count))
   }
 
   function key(d: Device) {
     return JSON.stringify([d === demo, d.id, d.index, d.count])
   }
 
-  function saveMapping(map: Mapping) {
+  function saveMapping(map: Mapping, reversed: ReversedAxes = {}) {
     if (!device || !validMapping(map, device.count) || run) return
-    mappings.current.set(key(device), map)
+    mappings.current.set(key(device), { mapping: { ...map }, reversed: { ...reversed } })
     setMapping({ ...map })
+    setReversedAxes({ ...reversed })
     setConfirmed(true)
   }
 
@@ -177,7 +182,7 @@ export function useMonitor() {
   }, [device, run, mapping, pads, apiError, demoMode, source])
 
   const elapsed = run?.frames.length ? (frame.t - run.frames[0].t) / 1000 : 0
-  return { device, demoMode, source, pads, frame, history: history.current, mapping, saveMapping, apiError, error,
+  return { device, demoMode, source, pads, frame, history: history.current, mapping, reversedAxes, saveMapping, apiError, error,
     ready, needsMapping, select, results, start, run, elapsed, cancel: () => setRun(null), dismiss: () => setError('') } as const
 }
 

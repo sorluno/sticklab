@@ -42,7 +42,7 @@ The [GitHub Actions workflow](.github/workflows/pages.yml) runs type checking, t
 2. Keep the tab in focus and move a stick or press a radio button. A browser may wait for interaction before exposing a controller. Check that the operating system sees a joystick if nothing appears.
 3. Without a visible gamepad, StickLab starts in **Demo mode** with a synthetic Pocket profile and a simulated history. It can automatically select the first available gamepad, preferring one with at least four axes. Use **Connect device** or **Input source** to choose another input. Make sure the device name is correct and the demo badge is gone.
 4. In **Monitor**, move each control separately. Check the axis IDs, starting at A0. Open **Axis mapping**, select a different index for each channel and apply the mapping. The initial order is only a suggestion. Hardware tests require confirmation. Verify the throttle assignment carefully.
-5. The stick mode selector changes which channels appear on the left and right. Mode 2 is the default. Positive values are shown up or right. Channel reversal, radio settings and mixes can change the observed direction. The display does not automatically invert or calibrate axes.
+5. In Mode 2, the left stick shows Yaw on X and Throttle on Y. The right stick shows Roll on X and Pitch on Y. Move each stick right or up to check its direction. If its raw value decreases, enable **Reverse display** for that channel in **Axis mapping**. This changes the marker and its trail. Readings, signal history, diagnostics and exports keep the raw sign.
 
 The Pocket used for this check had AETR order. Check your own model before applying these indices.
 

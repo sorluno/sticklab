@@ -10,6 +10,7 @@ export type DialogName = 'Axis mapping' | 'Input source' | 'Export data' | 'Guid
 
 export function Dialogs({ m, name, close }: { m: Monitor; name: DialogName; close: () => void }) {
   const [map, setMap] = useState(m.mapping)
+  const [reversed, setReversed] = useState(m.reversedAxes)
   const [scope, setScope] = useState(m.results.length || !m.device ? 'Results' : 'Trace')
   const [csv, setCsv] = useState(false)
   const [failure, setFailure] = useState('')
@@ -29,17 +30,25 @@ export function Dialogs({ m, name, close }: { m: Monitor; name: DialogName; clos
   }
   return <Modal title={name} close={close}>
     {name === 'Axis mapping' && <>
-      <p>Move one control at a time and match its live value to a browser axis. Each channel needs a unique axis. Changes apply only in StickLab.</p>
+      <p>Move one control at a time and match it to a unique browser axis. If moving right or up makes its raw value decrease, check Reverse display for that channel. This only changes the stick marker.</p>
       {channels.map(c => <div key={c} className="map-row">
         <Tag channel={c}/>
-        <Select label={c} value={map[c]} onChange={v => setMap({ ...map, [c]: +v })}>
+        <Select label={c} value={map[c]} onChange={v => {
+          setMap({ ...map, [c]: +v })
+          setReversed({ ...reversed, [c]: false })
+        }}>
           <option value={-1}>Unassigned</option>
           {m.frame.axes.map((n, i) => <option value={i} key={i}>A{i} · {format(n)}</option>)}
         </Select>
         <code>{format(m.frame.axes[map[c]])}</code>
+        <label className="axis-reverse">
+          <input type="checkbox" aria-label={'Reverse ' + c + ' display'} checked={!!reversed[c]}
+            onChange={e => setReversed({ ...reversed, [c]: e.target.checked })}/>
+          Reverse display
+        </label>
       </div>)}
       {!valid && <p className="amber">Choose four different axes.</p>}
-      <div className="end"><button onClick={close}>Cancel</button><button className="primary" disabled={!valid} onClick={() => {m.saveMapping(map); close()}}>Apply mapping</button></div>
+      <div className="end"><button onClick={close}>Cancel</button><button className="primary" disabled={!valid} onClick={() => {m.saveMapping(map, reversed); close()}}>Apply mapping</button></div>
     </>}
     {name === 'Input source' && <>
       <p>Connect a data-capable USB cable and select USB Joystick on EdgeTX. Move a stick or press a radio button with this tab in focus.</p>
@@ -71,7 +80,7 @@ export function Dialogs({ m, name, close }: { m: Monitor; name: DialogName; clos
       <h3>01 · Connect your radio</h3>
       <p>Use a USB data cable and select USB Joystick in EdgeTX. Focus this tab and move a stick or press a button. Check the input name. Demo mode uses synthetic data.</p>
       <h3>02 · Verify the mapping</h3>
-      <p>Move one control at a time. Use Axis mapping to match A0, A1 and other browser axes to channels. The defaults are provisional. Stick mode changes the layout only. Positive values point up or right.</p>
+      <p>Move one control at a time and match its browser axis to a channel in Axis mapping. In Mode 2, the left stick shows Yaw and Throttle, and the right stick shows Roll and Pitch. If moving up or right decreases the reading, check Reverse display for that channel.</p>
       <h3>03 · Inspect and test</h3>
       <p>Toggle traces by name and pause the chart to inspect samples. Run Diagnostics before and after a separate calibration. Keep this tab open and export results before reloading.</p>
       <h3>Measurement limits</h3>

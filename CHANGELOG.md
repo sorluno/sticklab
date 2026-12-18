@@ -16,6 +16,7 @@ First public release. This version runs locally and reads browser gamepad axes w
 
 ### Fixed during release testing
 
+- Labeled the Mode 2 axes explicitly and added per-channel display reversal for the stick markers. Verified all four directions on a RadioMaster Pocket with AETR mapping.
 - Cleared stale readings on disconnect and canceled interrupted captures. Reconnected devices require mapping confirmation.
 - Rejected malformed input, missing axes, invalid timing and out-of-range values before they could produce misleading measurements.
 - Prevented mixed-source exports and comparisons with mismatched metrics or an earlier After run.

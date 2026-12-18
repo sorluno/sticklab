@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { Activity, ChartNoAxesColumn, Crosshair, Maximize, Minimize, Pause, Play } from 'lucide-react'
 import { channels, type Channel, type Frame, type Mapping } from './analysis'
 import { colors, format, Select, Tag } from './ui'
+import { stickLayouts, stickPoint } from './stickView'
 import type { Monitor } from './useMonitor'
 
 function useDrawing(ref: RefObject<HTMLCanvasElement | null>, draw: (ctx: CanvasRenderingContext2D, width: number, height: number) => void) {
@@ -43,7 +44,6 @@ function line(c: CanvasRenderingContext2D, x: number, y: number, x2: number, y2:
 
 function Stick({ m, x, y, side }: { m: Monitor; x: Channel; y: Channel; side: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const a = m.mapping[x], b = m.mapping[y]
   useDrawing(canvas, (ctx, w) => {
     const mid = w / 2, r = mid - 1
     ctx.translate(mid, mid)
@@ -71,24 +71,25 @@ function Stick({ m, x, y, side }: { m: Monitor; x: Channel; y: Channel; side: st
     ctx.beginPath()
     ctx.arc(0, 0, 2.5, 0, 2 * Math.PI)
     ctx.fill()
-    if (m.frame.axes[a] === undefined || m.frame.axes[b] === undefined) return
+    const point = stickPoint(m.frame.axes, m.mapping, m.reversedAxes, x, y)
+    if (!point) return
+    const [px, py] = point
     const color = colors[x]
-    const point = (f: Frame) => [f.axes[a] * r, -f.axes[b] * r] as const
-    const [px, py] = point(m.frame)
     ctx.lineCap = 'round'
     ctx.lineWidth = 2.5
     ctx.strokeStyle = color
-    let prev = point(m.frame)
+    let prev = point
     for (let i = m.history.length - 1; i >= 0; i--) {
       const f = m.history[i], age = m.frame.t - f.t
       if (age > 600) break
-      const next = point(f)
+      const next = stickPoint(f.axes, m.mapping, m.reversedAxes, x, y)
+      if (!next) break
       ctx.globalAlpha = .68 * (1 - age / 600)
-      line(ctx, ...prev, ...next)
+      line(ctx, prev[0] * r, prev[1] * r, next[0] * r, next[1] * r)
       prev = next
     }
     ctx.globalAlpha = 1
-    ctx.translate(px, py)
+    ctx.translate(px * r, py * r)
     ctx.fillStyle = color
     ctx.shadowColor = color
     ctx.shadowBlur = 12
@@ -103,11 +104,14 @@ function Stick({ m, x, y, side }: { m: Monitor; x: Channel; y: Channel; side: st
   })
   return <div className="stick">
     <div className="pad">
-      <canvas ref={canvas} aria-label={side + ' stick position'}/>
+      <canvas ref={canvas} aria-label={side + ' stick position. X: ' + x + ', Y: ' + y}/>
       <span>{side}</span>
     </div>
     <div className="coordinates">
-      {[x, y].map(channel => <div key={channel}><Tag channel={channel}/><code>{format(m.frame.axes[m.mapping[channel]])}</code></div>)}
+      {[x, y].map((channel, i) => <div key={channel}>
+        <span className="axis-id">{i === 0 ? 'X' : 'Y'}</span>
+        <Tag channel={channel}/><code>{format(m.frame.axes[m.mapping[channel]])}</code>
+      </div>)}
     </div>
   </div>
 }
@@ -253,6 +257,7 @@ export function History({ m }: { m: Monitor }) {
 
 export function Dashboard({ m }: { m: Monitor }) {
   const [mode, setMode] = useState(2)
+  const layout = stickLayouts[mode - 1]
   return <>
     <div className="panels">
       <section className="sticks">
@@ -262,8 +267,8 @@ export function Dashboard({ m }: { m: Monitor }) {
           </Select>
         </div>
         <div className="pads">
-          <Stick m={m} side="L" x={mode <= 2 ? 'Yaw' : 'Roll'} y={mode === 2 || mode === 4 ? 'Throttle' : 'Pitch'}/>
-          <Stick m={m} side="R" x={mode <= 2 ? 'Roll' : 'Yaw'} y={mode === 2 || mode === 4 ? 'Pitch' : 'Throttle'}/>
+          <Stick m={m} side="L" {...layout.left}/>
+          <Stick m={m} side="R" {...layout.right}/>
         </div>
       </section>
       <Axes m={m}/>
