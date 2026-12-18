@@ -1,0 +1,28 @@
+# Changelog
+
+## 0.1.0 - 2026-12-18
+
+First public release. This version runs locally and reads browser gamepad axes without writing to the controller.
+
+### Added
+
+- Live axis monitor, manual Roll, Pitch, Yaw and Throttle assignments, stick modes 1–4 and interactive Canvas history.
+- Guided checks for settled center offset, jitter, full range and cross-axis movement. The center test excludes Throttle.
+- Before and After measurements with signed differences and coverage changes in percentage points.
+- Local JSON and CSV downloads for test summaries and rolling input history.
+- Clearly labeled synthetic demo data and separate gamepad and demo sessions.
+- Static site and standalone HTML builds with bundled fonts and license notices.
+- GitHub Actions checks for pull requests and automatic GitHub Pages deployment from main.
+
+### Fixed during release testing
+
+- Cleared stale readings on disconnect and canceled interrupted captures. Reconnected devices require mapping confirmation.
+- Rejected malformed input, missing axes, invalid timing and out-of-range values before they could produce misleading measurements.
+- Prevented mixed-source exports and comparisons with mismatched metrics or an earlier After run.
+- Excluded local recordings from the source distribution and restricted access through the development server.
+
+### Verification and limits
+
+- Checked one RadioMaster Pocket running EdgeTX in USB Joystick mode, including manual AETR mapping and physical USB reconnection.
+- Browser samples cannot establish a hardware fault, its cause, physical latency or USB polling rate. See [measurement limitations](README.md#interpretation-and-limitations).
+- Completed measurements remain in the current tab until it is reloaded or closed. Export them before leaving.
