@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an English landing page with interactive stick previews, seven feature examples and direct app and demo links. Standalone HTML still opens the monitor.
+
 - Added Calibration Assistant with manual EdgeTX steps, matching Before selection and metric interpretation.
 - Suggest AETR for RadioMaster Pocket while keeping manual assignments and reconnect confirmation.
 - Stabilized mobile readings and progress controls. Identify previous results during repeat tests and clarify synthetic input.

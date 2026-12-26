@@ -13,6 +13,7 @@ const notices = [readFileSync('LICENSE', 'utf8'), ...packages.map(pkg =>
   pkg + '\n' + readFileSync('node_modules/' + pkg + '/LICENSE', 'utf8'))].join('\n\n')
 writeFileSync('dist/LICENSES.txt', notices)
 const html = read('index.html')
+  .replace('<body ', '<body data-standalone ')
   .replace(/<link rel="icon" href="([^"]+)"[^>]*>/,
     (_, file) => '<link rel="icon" href="data:image/svg+xml,' + encodeURIComponent(readAsset(file)) + '">')
   .replace(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/,

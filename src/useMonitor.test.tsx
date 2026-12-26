@@ -85,10 +85,21 @@ it('keeps samples, measurement signs and export intact when display direction ch
   expect(monitor.frame.axes).toEqual([-.5, .25, -.75, .125])
 })
 
-function Probe() {
-  monitor = useMonitor()
+function Probe({ demoOnly = false }: { demoOnly?: boolean }) {
+  monitor = useMonitor(demoOnly)
   return null
 }
+
+it('keeps an explicit demo synthetic even if a radio is already connected', () => {
+  act(() => root.render(<Probe key="demo" demoOnly/>))
+  connect()
+  expect(monitor.source).toBe('Synthetic')
+  expect(monitor.pads).toEqual([describe(radio)])
+  act(() => monitor.select(describe(radio)))
+  tick()
+  expect(monitor.source).toBe('Gamepad')
+  expect(monitor.needsMapping).toBe(true)
+})
 
 function tick(step = 100) {
   clock += step

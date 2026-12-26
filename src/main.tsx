@@ -10,6 +10,11 @@ import { Dashboard } from './Monitor'
 import { useMonitor } from './useMonitor'
 import mark from './mark.svg?inline'
 import './style.css'
+import { Landing } from './Landing'
+
+const query = new URLSearchParams(location.search)
+const demoRequested = query.has('demo')
+const showTool = demoRequested || query.has('app') || document.body.hasAttribute('data-standalone')
 
 function RadioIcon() {
   return <svg className="radio" viewBox="0 0 74 62" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
@@ -28,11 +33,11 @@ function RadioIcon() {
 
 const pages = { Monitor: Activity, Diagnostics: FlaskConical, Compare: GitCompareArrows }
 const preview = import.meta.env.MODE === 'preview'
-if (preview) document.title = 'StickLab Preview — Calibration Assistant'
+if (showTool) document.title = demoRequested ? 'StickLab — Demo' : preview ? 'StickLab Preview — Calibration Assistant' : 'StickLab — RC Diagnostics'
 type Page = keyof typeof pages
 
 function App() {
-  const m = useMonitor()
+  const m = useMonitor(demoRequested)
   const [page, setPage] = useState<Page>('Monitor')
   const [beforeId, setBeforeId] = useState('')
   const [dialog, open] = useState<DialogName | null>(null)
@@ -95,4 +100,4 @@ function App() {
   </>
 }
 
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById('root')!).render(showTool ? <App/> : <Landing/>)

@@ -21,6 +21,8 @@ pnpm dev
 
 Open the local URL printed by Vite, normally `http://localhost:5173`. Only dependency installation needs internet access. Vite serves local development files. The app itself needs no server to process data.
 
+The site root opens the landing page. Append `?app` for direct access to the monitor or `?demo` to start with synthetic data even when a controller is connected. These links also work under `/sticklab/` on Pages. The standalone HTML opens the monitor directly. The landing page uses simulated traces and never polls the controller.
+
 ### Verify and build
 
 ```sh

@@ -9,7 +9,7 @@ export const durations: Record<Kind, number> = {
 type Run = { kind: Kind; phase: Phase; driver: Channel; frames: Frame[] }
 const empty: Frame = { t: 0, axes: [] }
 
-export function useMonitor() {
+export function useMonitor(startInDemo = false) {
   const [device, setDevice] = useState<Device | null>(demo)
   const [pads, setPads] = useState<Device[]>([])
   const [frame, setFrame] = useState(empty)
@@ -23,7 +23,7 @@ export function useMonitor() {
   const history = useRef<Frame[]>([])
   const mappings = useRef(new Map<string, { mapping: Mapping; reversed: ReversedAxes }>())
   // On reconnect, never silently pick another controller just because it took the same slot.
-  const auto = useRef<'discover' | 'manual' | { id: string; interrupted: boolean }>('discover')
+  const auto = useRef<'discover' | 'manual' | { id: string; interrupted: boolean }>(startInDemo ? 'manual' : 'discover')
   const demoMode = device === demo
   const source = demoMode ? 'Synthetic' : 'Gamepad'
   const results = sessions[source]

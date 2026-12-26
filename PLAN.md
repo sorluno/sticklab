@@ -24,3 +24,9 @@ Scope for the local development build. Public baseline v0.1.0.
 - [ ] Review any failures, rerun typecheck, tests and both builds on the final revision. Publish only with explicit approval.
 
 The short user recording ends during capture. Layout shifts were reproduced and fixed. A failure to finish remains unconfirmed.
+
+## Landing page
+
+- [x] Local responsive preview, direct app and demo entry, reduced motion and synthetic interactive stick traces.
+- [x] Check navigation and layout at 1440, 1280, 390 and 375 CSS pixels in Edge.
+- [ ] Obtain design approval before publishing. Retest the final site on physical mobile hardware.
