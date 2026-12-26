@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added Calibration Assistant with manual EdgeTX steps, matching Before selection and metric interpretation.
+- Suggest AETR for RadioMaster Pocket while keeping manual assignments and reconnect confirmation.
+- Stabilized mobile readings and progress controls. Identify previous results during repeat tests and clarify synthetic input.
+- Verified physical Pocket reconnect and repeat measurements without recalibration. Checked all ten records in JSON and CSV.
+
 ## 0.1.0 - 2026-12-18
 
 First public release. This version runs locally and reads browser gamepad axes without writing to the controller.

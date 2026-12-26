@@ -23,7 +23,10 @@ export function sameDevice(a: Device, b: Device) {
   return a.id === b.id && a.index === b.index && a.count === b.count
 }
 
-export function initialMapping(count: number) {
+export function initialMapping(count: number, deviceId = ''): Mapping {
+  if (count >= 4 && /\bRadioMaster Pocket\b/i.test(deviceId)) {
+    return { Roll: 0, Pitch: 1, Yaw: 3, Throttle: 2 }
+  }
   return Object.fromEntries(channels.map((c, i) => [c, i < count ? i : -1])) as Mapping
 }
 

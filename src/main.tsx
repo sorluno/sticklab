@@ -27,11 +27,14 @@ function RadioIcon() {
 }
 
 const pages = { Monitor: Activity, Diagnostics: FlaskConical, Compare: GitCompareArrows }
+const preview = import.meta.env.MODE === 'preview'
+if (preview) document.title = 'StickLab Preview — Calibration Assistant'
 type Page = keyof typeof pages
 
 function App() {
   const m = useMonitor()
   const [page, setPage] = useState<Page>('Monitor')
+  const [beforeId, setBeforeId] = useState('')
   const [dialog, open] = useState<DialogName | null>(null)
   useEffect(() => {
     if (m.device && !m.demoMode) open(null)
@@ -44,7 +47,7 @@ function App() {
         <div className="brand"><img src={mark} alt=""/>StickLab</div>
         <nav>{(Object.keys(pages) as Page[]).map(name => {
           const Icon = pages[name]
-          return <button key={name} onClick={() => setPage(name)} aria-current={page === name ? 'page' : undefined}>
+          return <button key={name} onClick={() => { setBeforeId(''); setPage(name) }} aria-current={page === name ? 'page' : undefined}>
             <Icon/>{name}{name === 'Diagnostics' && !!m.run && <i className="dot"/>}
           </button>
         })}</nav>
@@ -55,6 +58,7 @@ function App() {
       </div>
     </header>
     <main className="wrap">
+      {preview && <p className="amber"><strong>PREVIEW</strong> · Calibration Assistant · Test build</p>}
       <section className="device">
         <RadioIcon/>
         <div className="description">
@@ -78,11 +82,13 @@ function App() {
         'Axis labels are provisional. Verify each channel in Axis mapping and apply the mapping to enable tests.'}</div>}
       {m.apiError && !m.demoMode && <div role="alert">{m.apiError}</div>}
       {page === 'Monitor' && <Dashboard m={m}/>}
-      {page === 'Diagnostics' && <Diagnostics m={m} compare={() => setPage('Compare')}/>}
-      {page === 'Compare' && <Compare key={m.source} results={m.results} go={() => setPage('Diagnostics')}/>}
+      <div hidden={page !== 'Diagnostics'} className="diagnostics">
+        <Diagnostics key={m.source} m={m} compare={before => { setBeforeId(before?.timestamp ?? ''); setPage('Compare') }}/>
+      </div>
+      {page === 'Compare' && <Compare key={m.source} initialBefore={beforeId} results={m.results} go={() => setPage('Diagnostics')}/>}
       <footer>
         <span><ShieldCheck/>Read-only · Local processing</span>
-        <span>{m.run ? 'Recording · ' + m.run.kind : 'StickLab v0.1.0'}</span>
+        <span>{m.run ? 'Recording · ' + m.run.kind : preview ? 'StickLab Preview' : 'StickLab v0.1.0'}</span>
       </footer>
     </main>
     {dialog && <Dialogs name={dialog} m={m} close={() => open(null)}/>}

@@ -41,7 +41,7 @@ export function useMonitor() {
     setDevice(next)
     const saved = next && mappings.current.get(key(next))
     setReversedAxes(saved ? saved.reversed : {})
-    if (next) setMapping(saved ? saved.mapping : initialMapping(next.count))
+    if (next) setMapping(saved ? saved.mapping : initialMapping(next.count, next === demo ? undefined : next.id))
   }
 
   function key(d: Device) {

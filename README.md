@@ -1,6 +1,8 @@
-# StickLab v0.1.0
+# StickLab
 
 [Open StickLab](https://sorluno.github.io/sticklab/) · [Download standalone HTML](https://github.com/sorluno/sticklab/releases/download/v0.1.0/StickLab.html)
+
+The download above is v0.1.0. Build from source to use Calibration Assistant. See the [development plan](PLAN.md).
 
 StickLab is a local, read-only browser tool for inspecting FPV and RC radio outputs exposed as gamepad axes. One RadioMaster Pocket running EdgeTX was tested over USB on Windows. The browser reported eight axes. Detection, manual mapping, live monitoring, all four diagnostics, result export and physical USB reconnection were exercised. Other devices, operating systems and browser combinations remain unverified.
 
@@ -44,7 +46,7 @@ The [GitHub Actions workflow](.github/workflows/pages.yml) runs type checking, t
 4. In **Monitor**, move each control separately. Check the axis IDs, starting at A0. Open **Axis mapping**, select a different index for each channel and apply the mapping. The initial order is only a suggestion. Hardware tests require confirmation. Verify the throttle assignment carefully.
 5. In Mode 2, the left stick shows Yaw on X and Throttle on Y. The right stick shows Roll on X and Pitch on Y. Move each stick right or up to check its direction. If its raw value decreases, enable **Reverse display** for that channel in **Axis mapping**. This changes the marker and its trail. Readings, signal history, diagnostics and exports keep the raw sign.
 
-The Pocket used for this check had AETR order. Check your own model before applying these indices.
+StickLab suggests AETR for gamepads named RadioMaster Pocket with at least four axes. Check your own model before applying these indices.
 
 | Browser axis | AETR output | StickLab channel |
 | --- | --- | --- |
@@ -68,7 +70,19 @@ Values use the browser's normalized scale of −1 to +1. The tests have fixed du
 | Full range · 12 s | Sweep each axis to both ends without forcing the sticks. | Minimum, maximum and coverage as 100 × (maximum − minimum) / 2. A wide span alone does not establish a correct center. |
 | Cross-axis movement · 8 s | Start from rest. Sweep only the chosen axis while keeping all others steady. | Driven span and the largest absolute change from the first sample on each other axis. A driven span below 0.1 prompts a repeat because very little motion was recorded. |
 
-**Before and after calibration.** Run a test with **Before** selected. Keep the tab open while you calibrate separately. Reconnect if necessary, verify the assignment and repeat with **After** selected. Open **Compare** and choose the two recordings. Only later After runs matching the source, browser device name, mapping, test, driven axis and metric layout are offered. Confirm that the same physical radio was used. Differences are After minus Before, calculated before rounding. Coverage changes use percentage points. The demo uses the same simulated motion in both phases. No physical calibration was performed during the initial Pocket check.
+### Calibration Assistant
+
+1. In **Diagnostics**, expand **Calibration Assistant**. Run the desired tests with **Before** selected. Export a backup and keep this tab open. An export cannot be reimported.
+2. With the aircraft powered off, follow the prompts on the radio. On a Pocket see **SYS → Hardware → Calibration**. Center Throttle manually when prompted for the midpoint. Sweep each axis separately with normal endpoint pressure. Include the other analog controls requested by the radio. See the [EdgeTX monochrome radio guide](https://manual.edgetx.org/bw-radios/radio-settings/hardware). Menu labels can vary by version.
+3. Lower Throttle and reconnect in USB Joystick mode if needed. Verify the same physical radio, model, trims, mixes and mapping. Apply the mapping again after reconnecting.
+4. Repeat with **After** selected. The result panel's **Compare** button selects the latest matching Before. Verify both times. Only later After runs matching source, browser device name, mapping, test, driven axis and metric layout are offered.
+5. Differences are After minus Before, calculated before rounding. Compare center bias by magnitude. For example, −0.03 to −0.01 gives a positive delta but is closer to center. Lower jitter indicates less variation. Check both endpoints alongside coverage (delta in percentage points). Compare cross-axis peaks at similar driven spans.
+
+**Demo on phones.** Skip the radio steps. All motion is generated locally without phone sensors. Timing can cause small differences between simulated runs. Keep the page visible until the countdown ends. During a repeat, **Previous result** remains unchanged until a new measurement finishes. Cancel discards the partial run. If an embedded browser interrupts recording, retry in Safari. Opening another browser starts a separate session.
+
+### Validation scope
+
+On one physical Pocket, all four mapped channels reached both endpoints. Eight Before recordings survived USB reconnection. The operator repeated center and jitter checks without changing calibration. All 14 comparable metrics matched at full exported precision. JSON and CSV agreed across all 60 metric rows in the ten recordings. This checks repeatability. Real calibration effectiveness, long-term drift and nonzero physical changes remain unverified. Demo and comparison were also exercised on an iPhone.
 
 ## Export and privacy
 

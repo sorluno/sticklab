@@ -160,7 +160,16 @@ label .select { color: #e9edf2 }
 .setup .head,.report .head { padding: 0; border-bottom: 1px solid var(--edge) }
 .fields { gap: 14px; flex-wrap: wrap; align-items: flex-end }
 .fields label { min-width: 130px }
-.fields button { margin-left: auto }
+.diagnostics:not([hidden]) { display: grid; gap: var(--gap); min-width: 0 }
+.assistant { margin: 0; border: 0 }
+.assistant summary { padding: 0; color: var(--green) }
+.assistant p, .assistant li { margin-top: 8px; line-height: 1.5 }
+.assistant ol { padding-left: 20px }
+.setup { grid-template-columns: minmax(0, 1fr) }
+.setup [role=status] { font-size: 13px; min-height: 2lh }
+.fields button { margin-left: auto; width: 154px; font-variant-numeric: tabular-nums }
+.readings code { width: 6ch; text-align: right }
+progress[value="0"] { visibility: hidden }
 progress { accent-color: var(--green); width: 100%; height: 6px }
 .readings { display: flex; flex-wrap: wrap; gap: 16px 30px; border-top: 1px solid var(--edge); padding-top: 18px }
 .report { grid-template-columns: minmax(0, 1fr) }
@@ -225,6 +234,9 @@ summary { cursor: pointer; color: #cbd4df; font-size: 13px; padding: 14px 0; ove
   .title-line { gap: 6px }
   .sub { font-size: 11px; gap: 7px }
   .fields button { margin-left: 0 }
+  .fields select, .pairs select { font-size: 16px }
+  .readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px }
+  .readings > span { justify-content: space-between; gap: 2px }
   .modal { padding: 16px }
   .map-row { grid-template-columns: 1fr 1.5fr 54px }
   .report .head button, .guide { font-size: 12px; padding: 0 6px }
