@@ -1,8 +1,8 @@
 # StickLab
 
-[Open StickLab](https://sorluno.github.io/sticklab/) · [Download standalone HTML](https://github.com/sorluno/sticklab/releases/download/v0.1.0/StickLab.html)
+[Website](https://sorluno.github.io/sticklab/) · [Launch StickLab](https://sorluno.github.io/sticklab/?app) · [Try Demo](https://sorluno.github.io/sticklab/?demo) · [Download standalone HTML](https://github.com/sorluno/sticklab/releases/download/v0.2.0/StickLab.html)
 
-The download above is v0.1.0. Build from source to use Calibration Assistant. See the [development plan](PLAN.md).
+**v0.2.0** includes [Calibration Assistant](#calibration-assistant) in both the web and standalone versions. See the [release notes](CHANGELOG.md) and [development plan](PLAN.md).
 
 StickLab is a local, read-only browser tool for inspecting FPV and RC radio outputs exposed as gamepad axes. One RadioMaster Pocket running EdgeTX was tested over USB on Windows. The browser reported eight axes. Detection, manual mapping, live monitoring, all four diagnostics, result export and physical USB reconnection were exercised. Other devices, operating systems and browser combinations remain unverified.
 
@@ -105,6 +105,7 @@ On one physical Pocket, all four mapped channels reached both endpoints. Eight B
 
 ## Source layout
 
+- `src/Landing.tsx` and `src/StickPreview.tsx` render the interactive landing page.
 - `src/input.ts` reads gamepads and generates clearly separated demo signals.
 - `src/useMonitor.ts` coordinates capture, connection changes, history and test timing.
 - `src/analysis.ts` contains pure statistics and comparison functions.

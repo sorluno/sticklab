@@ -93,7 +93,7 @@ function App() {
       {page === 'Compare' && <Compare key={m.source} initialBefore={beforeId} results={m.results} go={() => setPage('Diagnostics')}/>}
       <footer>
         <span><ShieldCheck/>Read-only · Local processing</span>
-        <span>{m.run ? 'Recording · ' + m.run.kind : preview ? 'StickLab Preview' : 'StickLab v0.1.0'}</span>
+        <span>{m.run ? 'Recording · ' + m.run.kind : preview ? 'StickLab Preview' : 'StickLab v0.2.0'}</span>
       </footer>
     </main>
     {dialog && <Dialogs name={dialog} m={m} close={() => open(null)}/>}

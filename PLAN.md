@@ -1,6 +1,6 @@
 # StickLab development plan
 
-Scope for the local development build. Public baseline v0.1.0.
+Release scope for v0.2.0 and remaining validation work.
 
 ## Already in v0.1.0
 
@@ -21,7 +21,7 @@ Scope for the local development build. Public baseline v0.1.0.
 - [x] Physical Pocket with AETR. Checked both endpoints and directions, all four diagnostic types, USB reconnect and retention of eight Before records. The operator attributed the isolated throttle discrepancy to hand movement.
 - [x] Repeated center and jitter after reconnect. All 14 deltas were zero. Verified all 60 rows of the ten-record export in JSON and CSV.
 - [ ] Optional follow-up with an operator already planning calibration. Check nonzero physical differences, range and cross-axis After pairs. The repeatability session involved no calibration.
-- [ ] Review any failures, rerun typecheck, tests and both builds on the final revision. Publish only with explicit approval.
+- [x] Release approved for v0.2.0 with type checking, tests and both builds required before push.
 
 The short user recording ends during capture. Layout shifts were reproduced and fixed. A failure to finish remains unconfirmed.
 
@@ -29,4 +29,4 @@ The short user recording ends during capture. Layout shifts were reproduced and 
 
 - [x] Local responsive preview, direct app and demo entry, reduced motion and synthetic interactive stick traces.
 - [x] Check navigation and layout at 1440, 1280, 390 and 375 CSS pixels in Edge.
-- [ ] Obtain design approval before publishing. Retest the final site on physical mobile hardware.
+- [x] The operator tested the preview on an iPhone and approved the design for production.

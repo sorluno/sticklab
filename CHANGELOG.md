@@ -1,13 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-26
 
 - Added an English landing page with interactive stick previews, seven feature examples and direct app and demo links. Standalone HTML still opens the monitor.
 
 - Added Calibration Assistant with manual EdgeTX steps, matching Before selection and metric interpretation.
 - Suggest AETR for RadioMaster Pocket while keeping manual assignments and reconnect confirmation.
 - Stabilized mobile readings and progress controls. Identify previous results during repeat tests and clarify synthetic input.
+### Verification and limits
+
 - Verified physical Pocket reconnect and repeat measurements without recalibration. Checked all ten records in JSON and CSV.
+- The operator checked the landing page, demo and comparison on iPhone. Separate Safari and X in-app browser coverage remains undocumented.
+- Measurements describe browser output. StickLab cannot diagnose the cause of a fault, measure USB polling rate or calibrate the radio.
 
 ## 0.1.0 - 2026-12-18
 
