@@ -2,7 +2,14 @@
 
 [Website](https://sorluno.github.io/sticklab/) · [Launch StickLab](https://sorluno.github.io/sticklab/?app) · [Try Demo](https://sorluno.github.io/sticklab/?demo) · [Download standalone HTML](https://github.com/sorluno/sticklab/releases/download/v0.2.0/StickLab.html)
 
-**v0.2.0** includes [Calibration Assistant](#calibration-assistant) in both the web and standalone versions. See the [release notes](CHANGELOG.md) and [development plan](PLAN.md).
+**Stable release: v0.2.0.** The links above point to the published version. This branch prepares **v0.3.0-dev**. See the [release notes](CHANGELOG.md) and [development plan](PLAN.md).
+
+### Language and controls in the development build
+
+- Choose **EN** or **RU** on the landing page or in the tool. English is the default. Changing the language keeps your current recording, mapping, results and comparison open.
+- Only the language preference is written to local storage (`sticklab.language`). The website and standalone file may have separate preferences. When storage is blocked, the switch still works until navigation or reload. Export your measurements before leaving the tab.
+- Axis names, device identifiers, decimal points and the JSON and CSV formats stay consistent across languages. For example, «До» and «После» are exported as `Before` and `After`.
+- Use the arrow keys on a landing page stick and Escape to reset. Pause the signal history, focus the chart and use the arrows to move in 0.1 s steps. Home and End go to the ends of the available window. Escape exits the expanded chart.
 
 StickLab is a local, read-only browser tool for inspecting FPV and RC radio outputs exposed as gamepad axes. One RadioMaster Pocket running EdgeTX was tested over USB on Windows. The browser reported eight axes. Detection, manual mapping, live monitoring, all four diagnostics, result export and physical USB reconnection were exercised. Other devices, operating systems and browser combinations remain unverified.
 
@@ -37,6 +44,8 @@ Vitest uses synthetic fixtures for the calculations and jsdom for React integrat
 ### GitHub Pages
 
 `pnpm build` uses relative asset URLs for local hosting. `pnpm build:pages` sets the Vite base to `/sticklab/` and checks the generated asset paths when packaging the standalone file. Neither command publishes files.
+
+The optional Pocket video is off by default. To include a verified recording, place the approved clip at `social/pocket.mp4` and set `VITE_POCKET_VIDEO=true` when building. Review the clip for identifying details and update its EN/RU caption in `src/locales/landing.ts` to describe the actual steps shown. Everything under `social/` is copied into the web build even when the player is disabled. Keep unapproved footage elsewhere.
 
 The [GitHub Actions workflow](.github/workflows/pages.yml) runs type checking, tests and the Pages build for pull requests and pushes to `main`. Only successful runs on `main` can deploy `dist/` to GitHub Pages. You can also run the workflow manually on `main`.
 
@@ -110,6 +119,7 @@ On one physical Pocket, all four mapped channels reached both endpoints. Eight B
 - `src/useMonitor.ts` coordinates capture, connection changes, history and test timing.
 - `src/analysis.ts` contains pure statistics and comparison functions.
 - `src/export.ts` formats exports and triggers local downloads.
+- `src/i18n.tsx` manages language selection and document metadata. `src/locales/` holds typed dictionaries per UI area. Add a language to each dictionary and register it in the provider, including error messages. Keep raw measurement identifiers independent of display labels.
 - `src/Monitor.tsx`, `src/Diagnostics.tsx`, `src/Dialogs.tsx` and `src/main.tsx` implement the React interface.
 
 ## License

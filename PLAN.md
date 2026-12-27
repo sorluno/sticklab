@@ -1,6 +1,17 @@
 # StickLab development plan
 
-Release scope for v0.2.0 and remaining validation work.
+## v0.3.0 · local candidate
+
+- [x] Establish a clean v0.2.0 baseline (53 tests and production build). Review product feedback.
+- [x] Add shared EN/RU resources, a persistent local preference and accessible switches on both entry points. Keep data keys, URLs and export formats stable.
+- [x] Localize the monitor, dialogs, measurement guidance, comparison, statuses and errors without restarting a session.
+- [x] Emphasize Before/After in the hero, place connection requirements by Launch, keep one synthetic monitor and allow an optional verified Pocket clip.
+- [x] Verify the local Pages build in Edge at 20 widths (320–1440 CSS pixels). Exercise both languages, keyboard, demo comparison, JSON/CSV results and trace downloads, offline HTML and simulated input loss/recovery.
+- [ ] Check both languages on iPhone Safari and in the X browser, including touch interaction, reload and downloads.
+- [ ] Confirm physical Pocket AETR and endpoints, validate all four test types, reconnect during a run and confirm the mapping again. Verify export and comparison against the same session.
+- [ ] Before any recalibration, record resting Yaw and ten unassisted releases from each side manually. Compare the spread. No automatic calibration or new return test in this version.
+
+## v0.2.0 history
 
 ## Already in v0.1.0
 

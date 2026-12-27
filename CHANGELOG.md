@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased · 0.3.0-dev
+
+- Added English and Russian to the landing page, tool and offline HTML. Language switches preserve the current session. Only the language preference persists across visits.
+- Highlighted Before/After and radio connection requirements on the first screen. Kept one interactive synthetic monitor and replaced the illustrative improvement with two equivalent synthetic runs.
+- Added keyboard controls for the landing sticks and signal history. Improved narrow-screen comparisons and distinguished demo instructions from manual calibration in EdgeTX.
+- Preserved the measurement algorithms, axis identifiers, entry URLs and JSON/CSV formats. Physical validation of this build is pending.
+
 ## 0.2.0 - 2026-12-26
 
 - Added an English landing page with interactive stick previews, seven feature examples and direct app and demo links. Standalone HTML still opens the monitor.

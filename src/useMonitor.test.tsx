@@ -6,6 +6,7 @@ import { demo, describe, type Pad } from './input'
 import { useMonitor, type Monitor } from './useMonitor'
 import { resultsData, trace } from './export'
 import { Compare, Diagnostics } from './Diagnostics'
+import { LanguageSwitch, LocaleProvider } from './i18n'
 import { Dashboard } from './Monitor'
 import { analyze } from './analysis'
 import type { Result } from './analysis'
@@ -126,6 +127,43 @@ function finish() {
   for (let i = 0; i < 20; i++) tick(250)
   expect(monitor.run).toBeNull()
 }
+
+it('retains the selected phase and raw export when switching languages during a demo run', () => {
+  vi.stubGlobal('localStorage', { getItem: () => 'ru', setItem: vi.fn() })
+  const view = document.createElement('div')
+  const ui = createRoot(view)
+  const render = () => act(() => ui.render(<LocaleProvider page="demo">
+    <LanguageSwitch/><Diagnostics m={monitor} compare={() => {}}/>
+  </LocaleProvider>))
+  const click = (selector: string) => act(() => view.querySelector<HTMLButtonElement>(selector)!.click())
+  try {
+    tick()
+    render()
+    expect(view.textContent).toContain('Помощник по калибровке')
+    const phase = view.querySelector('select')!
+    act(() => {
+      phase.value = 'After'
+      phase.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    click('.fields button')
+    tick()
+    render()
+    click('[lang=en]')
+    expect(phase.selectedOptions[0].textContent).toBe('After')
+    expect(monitor.run?.phase).toBe('After')
+    finish()
+    render()
+    const files = () => [false, true].map(csv => resultsData(monitor.results, monitor.source, csv))
+    const english = files()
+    click('[lang=ru]')
+    expect(phase.selectedOptions[0].textContent).toBe('После')
+    expect(view.textContent).toContain('Среднее смещение')
+    expect(files()).toEqual(english)
+    expect(JSON.parse(english[0])[0]).toMatchObject({ kind: 'Center offset', phase: 'After', source: 'Synthetic' })
+  } finally {
+    act(() => ui.unmount())
+  }
+})
 
 beforeEach(() => {
   pads = []

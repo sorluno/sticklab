@@ -4,6 +4,7 @@ import { colors, format } from './ui'
 import { stickLayouts, stickPoint } from './stickView'
 import { initialMapping } from './input'
 import { channels } from './analysis'
+import { useLocale } from './i18n'
 
 const mapping = initialMapping(4)
 const { left, right } = stickLayouts[1]
@@ -22,6 +23,7 @@ function motion(t: number) {
 }
 
 export function StickPreview() {
+  const { landing: text, monitor } = useLocale().t
   const panel = useRef<HTMLDivElement>(null)
   const [paused, pause] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [visible, show] = useState(false)
@@ -58,9 +60,9 @@ export function StickPreview() {
       axes[mapping[x]] = manual.x
       axes[mapping[y]] = manual.y
     }
+    const unit = (v: number) => Math.min(1, Math.max(-1, v))
     function drag(e: PointerEvent<SVGSVGElement>) {
       const box = e.currentTarget.getBoundingClientRect()
-      const unit = (v: number) => Math.min(1, Math.max(-1, v))
       move({side, x: unit((e.clientX-box.left)/box.width*2-1), y: unit(1-(e.clientY-box.top)/box.height*2)})
     }
     function point(values: number[]) {
@@ -70,12 +72,23 @@ export function StickPreview() {
     const color = colors[x]
     const path = Array.from({length: 32}, (_, i) => point(motion(time-i*.025)).join(',')).join(' ')
     return <div className="gimbal">
-      <svg viewBox="0 0 240 240" aria-label={side + ' stick, drag to move ' + x + ' and ' + y}
+      <svg viewBox="0 0 240 240" role="group" tabIndex={0}
+        aria-label={`${side === 'L' ? text.left : text.right} · ${x} / ${y}. ${text.padHelp}`}
+        onKeyDown={e => {
+          if (e.key === 'Escape') move(null)
+          const dx = e.key === 'ArrowLeft' ? -.1 : e.key === 'ArrowRight' ? .1 : 0
+          const dy = e.key === 'ArrowDown' ? -.1 : e.key === 'ArrowUp' ? .1 : 0
+          if (dx || dy) {
+            e.preventDefault()
+            move({side, x: unit(axes[mapping[x]]+dx), y: unit(axes[mapping[y]]+dy)})
+          }
+        }}
+        onBlur={() => move(null)}
         onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); drag(e) }}
         onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) drag(e) }}
         onLostPointerCapture={() => move(null)}>
         <Grid/>
-        <text x="12" y="21" fill="#8d9aa5" fontSize="12">{side}</text>
+        <text x="12" y="21" fill="#8d9aa5" fontSize="12">{monitor.side[side]}</text>
         <defs><linearGradient id={'tail'+side} gradientUnits="userSpaceOnUse" x1={cx} y1={cy}
           x2={point(motion(time-.775))[0]} y2={point(motion(time-.775))[1]}>
           <stop stopColor={color}/><stop offset="1" stopColor={color} stopOpacity="0"/>
@@ -90,8 +103,8 @@ export function StickPreview() {
     </div>
   }
   return <div className="instrument" ref={panel}>
-    <div className="instrument-bar"><Activity/>Stick monitor <span className="hint">· Drag either stick</span><small>Synthetic</small>
-      <button aria-label={paused ? 'Play animation' : 'Pause animation'} onClick={() => pause(!paused)}>{paused ? <Play/> : <Pause/>}</button>
+    <div className="instrument-bar"><Activity/>{text.monitor} <span className="hint">· {text.drag}</span><small>{text.synthetic}</small>
+      <button aria-label={paused ? text.play : text.pause} onClick={() => pause(!paused)}>{paused ? <Play/> : <Pause/>}</button>
     </div>
     <div className="gimbals">{pad('L',left)}{pad('R',right)}</div>
     <svg className="scope" viewBox="0 0 540 82" preserveAspectRatio="none" aria-hidden="true">

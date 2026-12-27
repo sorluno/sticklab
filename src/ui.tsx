@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import type { Channel } from './analysis'
+import { useLocale } from './i18n'
 
 export const colors: Record<Channel, string> = {
   Roll: '#51e5a0', Pitch: '#65acff', Yaw: '#ffb758', Throttle: '#bd95ff',
@@ -26,6 +27,7 @@ export function Select({ label, value, onChange, children, disabled }: {
 }
 
 export function Modal({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+  const { t } = useLocale()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current!
@@ -36,7 +38,7 @@ export function Modal({ title, close, children }: { title: string; close: () => 
     if (e.target === ref.current) close()
   }}>
     <div className="modal">
-      <div className="head"><h2>{title}</h2><button className="icon" aria-label="Close" onClick={close}><X/></button></div>
+      <div className="head"><h2>{title}</h2><button className="icon" aria-label={t.app.close} onClick={close}><X/></button></div>
       {children}
     </div>
   </dialog>

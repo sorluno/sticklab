@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react'
 import { Activity, CircleHelp, Download, FlaskConical, GitCompareArrows, ShieldCheck, SlidersHorizontal, Usb, X } from 'lucide-react'
 import { createRoot } from 'react-dom/client'
 
+import '@fontsource/ibm-plex-mono/cyrillic-400.css'
+import '@fontsource/ibm-plex-mono/cyrillic-500.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
+import { LanguageSwitch, LocaleProvider, useLocale } from './i18n'
 import { Compare, Diagnostics } from './Diagnostics'
 import { Dialogs, type DialogName } from './Dialogs'
 import { Dashboard } from './Monitor'
@@ -33,10 +36,12 @@ function RadioIcon() {
 
 const pages = { Monitor: Activity, Diagnostics: FlaskConical, Compare: GitCompareArrows }
 const preview = import.meta.env.MODE === 'preview'
-if (showTool) document.title = demoRequested ? 'StickLab — Demo' : preview ? 'StickLab Preview — Calibration Assistant' : 'StickLab — RC Diagnostics'
+const entry = !showTool ? 'landing' : demoRequested ? 'demo' : preview ? 'preview' : 'app'
 type Page = keyof typeof pages
 
 function App() {
+  const { t } = useLocale()
+  const { app, monitor, deviceName } = t
   const m = useMonitor(demoRequested)
   const [page, setPage] = useState<Page>('Monitor')
   const [beforeId, setBeforeId] = useState('')
@@ -47,57 +52,60 @@ function App() {
   }, [m.device, m.demoMode])
 
   return <>
+    <a className="skip" href="#workspace">{app.skip}</a>
     <header>
       <div className="wrap header-inner">
         <div className="brand"><img src={mark} alt=""/>StickLab</div>
         <nav>{(Object.keys(pages) as Page[]).map(name => {
           const Icon = pages[name]
           return <button key={name} onClick={() => { setBeforeId(''); setPage(name) }} aria-current={page === name ? 'page' : undefined}>
-            <Icon/>{name}{name === 'Diagnostics' && !!m.run && <i className="dot"/>}
+            <Icon/>{app.pages[name]}{name === 'Diagnostics' && !!m.run && <i className="dot"/>}
           </button>
         })}</nav>
         <div className="actions">
-          <button className="guide" onClick={() => open('Guide')}><CircleHelp/>Guide</button>
-          <button onClick={() => open('Export data')} disabled={!m.device?.count && !m.results.length}><Download/>Export</button>
+          <LanguageSwitch/>
+          <button className="guide" title={monitor.dialogs.Guide} onClick={() => open('Guide')}><CircleHelp/><span>{monitor.dialogs.Guide}</span></button>
+          <button className="export" title={app.export} onClick={() => open('Export data')} disabled={!m.device?.count && !m.results.length}><Download/><span>{app.export}</span></button>
         </div>
       </div>
     </header>
-    <main className="wrap">
-      {preview && <p className="amber"><strong>PREVIEW</strong> · Calibration Assistant · Test build</p>}
+    <main className="wrap" id="workspace" tabIndex={-1}>
+      {preview && <p className="amber"><strong>{app.preview}</strong></p>}
       <section className="device">
         <RadioIcon/>
         <div className="description">
           <div className="title-line">
-            <h1 title={m.device?.id}>{m.device?.id ?? 'No device connected'}</h1>
-            {m.demoMode && <span className="badge">Demo mode</span>}
+            <h1 title={m.device ? deviceName(m.device.id) : undefined}>{m.device ? deviceName(m.device.id) : app.empty}</h1>
+            {m.demoMode && <span className="badge">{monitor.demo}</span>}
           </div>
           <div className="sub">
-            {m.device ? <><span className="live"><i className="dot"/>{m.demoMode ? 'Synthetic data' : 'Connected'}</span>
-              <b/> {m.demoMode ? 'EdgeTX' : 'Gamepad ' + m.device.index} <b/> {m.device.count} axes</>
-              : 'Connect a USB joystick and move a stick to begin.'}
+            {m.device ? <><span className="live"><i className="dot"/>{m.demoMode ? monitor.synthetic : app.connected}</span>
+              <span>{m.demoMode ? 'EdgeTX' : monitor.gamepad + ' ' + m.device.index}</span><span>{monitor.axesCount(m.device.count)}</span></>
+              : app.prompt}
           </div>
         </div>
         <div className="actions">
-          <button disabled={(m.device?.count ?? 0) < 4 || !!m.run} onClick={() => open('Axis mapping')}><SlidersHorizontal/>Axis mapping</button>
-          <button className="primary" disabled={!!m.run} onClick={() => open('Input source')}><Usb/>{!m.device || m.demoMode ? 'Connect device' : 'Input source'}</button>
+          <button disabled={(m.device?.count ?? 0) < 4 || !!m.run} onClick={() => open('Axis mapping')}><SlidersHorizontal/>{monitor.dialogs['Axis mapping']}</button>
+          <button className="primary" disabled={!!m.run} onClick={() => open('Input source')}><Usb/>{!m.device || m.demoMode ? app.connect : monitor.dialogs['Input source']}</button>
         </div>
       </section>
-      {m.error && <div role="alert">{m.error}<button className="icon" aria-label="Dismiss" onClick={m.dismiss}><X/></button></div>}
-      {m.needsMapping && <div role="alert">{m.device!.count < 4 ? 'Diagnostics require four axes. Monitoring available inputs.' :
-        'Axis labels are provisional. Verify each channel in Axis mapping and apply the mapping to enable tests.'}</div>}
-      {m.apiError && !m.demoMode && <div role="alert">{m.apiError}</div>}
+      {m.error && <div role="alert">{t.error(m.error)}<button className="icon" aria-label={app.dismiss} onClick={m.dismiss}><X/></button></div>}
+      {m.needsMapping && <div role="alert">{m.device!.count < 4 ? app.missing : app.provisional}</div>}
+      {m.apiError && !m.demoMode && <div role="alert">{t.error(m.apiError)}</div>}
       {page === 'Monitor' && <Dashboard m={m}/>}
       <div hidden={page !== 'Diagnostics'} className="diagnostics">
         <Diagnostics key={m.source} m={m} compare={before => { setBeforeId(before?.timestamp ?? ''); setPage('Compare') }}/>
       </div>
-      {page === 'Compare' && <Compare key={m.source} initialBefore={beforeId} results={m.results} go={() => setPage('Diagnostics')}/>}
+      {page === 'Compare' && <Compare key={m.source} demo={m.demoMode} initialBefore={beforeId} results={m.results} go={() => setPage('Diagnostics')}/>}
       <footer>
-        <span><ShieldCheck/>Read-only · Local processing</span>
-        <span>{m.run ? 'Recording · ' + m.run.kind : preview ? 'StickLab Preview' : 'StickLab v0.2.0'}</span>
+        <span><ShieldCheck/>{app.privacy}</span>
+        <span>{m.run ? app.recording + ' · ' + t.diagnostics.kinds[m.run.kind] : preview ? 'StickLab Preview' : 'StickLab v0.3.0-dev'}</span>
       </footer>
     </main>
     {dialog && <Dialogs name={dialog} m={m} close={() => open(null)}/>}
   </>
 }
 
-createRoot(document.getElementById('root')!).render(showTool ? <App/> : <Landing/>)
+createRoot(document.getElementById('root')!).render(
+  <LocaleProvider page={entry}>{showTool ? <App/> : <Landing/>}</LocaleProvider>
+)
