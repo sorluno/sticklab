@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { Activity, CircleHelp, Download, FlaskConical, GitCompareArrows, ShieldCheck, SlidersHorizontal, Usb, X } from 'lucide-react'
 import { createRoot } from 'react-dom/client'
 
@@ -36,7 +36,6 @@ function RadioIcon() {
 
 const pages = { Monitor: Activity, Diagnostics: FlaskConical, Compare: GitCompareArrows }
 const preview = import.meta.env.MODE === 'preview'
-const entry = !showTool ? 'landing' : demoRequested ? 'demo' : preview ? 'preview' : 'app'
 type Page = keyof typeof pages
 
 function App() {
@@ -44,6 +43,10 @@ function App() {
   const { app, monitor, deviceName } = t
   const m = useMonitor(demoRequested)
   const [page, setPage] = useState<Page>('Monitor')
+  const openDiagnostics = useCallback(() => setPage('Diagnostics'), [])
+  useLayoutEffect(() => {
+    document.title = m.demoMode ? app.titles.demo : preview ? app.titles.preview : app.titles.app
+  }, [m.demoMode, app])
   const [beforeId, setBeforeId] = useState('')
   const [dialog, open] = useState<DialogName | null>(null)
   useEffect(() => {
@@ -96,7 +99,7 @@ function App() {
       <div hidden={page !== 'Diagnostics'} className="diagnostics">
         <Diagnostics key={m.source} m={m} compare={before => { setBeforeId(before?.timestamp ?? ''); setPage('Compare') }}/>
       </div>
-      {page === 'Compare' && <Compare key={m.source} demo={m.demoMode} initialBefore={beforeId} results={m.results} go={() => setPage('Diagnostics')}/>}
+      {page === 'Compare' && <Compare key={m.source} demo={m.demoMode} initialBefore={beforeId} results={m.results} go={openDiagnostics}/>}
       <footer>
         <span><ShieldCheck/>{app.privacy}</span>
         <span>{m.run ? app.recording + ' · ' + t.diagnostics.kinds[m.run.kind] : preview ? 'StickLab Preview' : 'StickLab v0.3.0-dev'}</span>
@@ -107,5 +110,5 @@ function App() {
 }
 
 createRoot(document.getElementById('root')!).render(
-  <LocaleProvider page={entry}>{showTool ? <App/> : <Landing/>}</LocaleProvider>
+  <LocaleProvider page={showTool ? undefined : 'landing'}>{showTool ? <App/> : <Landing/>}</LocaleProvider>
 )

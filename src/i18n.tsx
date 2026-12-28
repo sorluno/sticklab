@@ -31,12 +31,12 @@ const Locale = createContext<{ lang: Language; select: (lang: Language) => void 
 })
 
 export function LocaleProvider({ children, page }: {
-  children: ReactNode; page: keyof typeof app.en.titles
+  children: ReactNode; page?: keyof typeof app.en.titles
 }) {
   const [lang, setLang] = useState(readLanguage)
   useLayoutEffect(() => {
     document.documentElement.lang = lang
-    document.title = app[lang].titles[page]
+    if (page) document.title = app[lang].titles[page]
   }, [lang, page])
 
   useLayoutEffect(() => {

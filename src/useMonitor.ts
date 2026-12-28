@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { analyze, maxGapMs, validAxes, validMapping, type Frame, type Mapping, type Result, type Kind, type Phase, type Channel } from './analysis'
-import { demo, describe, initialMapping, readPads, sameDevice, simulatedTest, synthetic, type Device, type Pad } from './input'
+import { demo, describe, initialMapping, padName, readPads, sameDevice, simulatedTest, synthetic, type Device, type Pad } from './input'
 import type { ReversedAxes } from './stickView'
 
 export const durations: Record<Kind, number> = {
@@ -21,6 +21,9 @@ export function useMonitor(startInDemo = false) {
   const [sessions, setSessions] = useState<Record<Result['source'], Result[]>>({ Gamepad: [], Synthetic: [] })
   const [confirmed, setConfirmed] = useState(false)
   const history = useRef<Frame[]>([])
+  // React may commit a state change after another rAF is already queued.
+  // Retire that reader synchronously before clearing its buffer or canceling a run.
+  const stopReader = useRef(() => {})
   const mappings = useRef(new Map<string, { mapping: Mapping; reversed: ReversedAxes }>())
   // On reconnect, never silently pick another controller just because it took the same slot.
   const auto = useRef<'discover' | 'manual' | { id: string; interrupted: boolean }>(startInDemo ? 'manual' : 'discover')
@@ -32,7 +35,8 @@ export function useMonitor(startInDemo = false) {
 
   function select(next: Device | null, automatic = false) {
     auto.current = automatic ? 'discover' : 'manual'
-    if (device && next && sameDevice(device, next)) return
+    if (device === next || (device && next && sameDevice(device, next))) return
+    stopReader.current()
     setConfirmed(false)
     setRun(null)
     setError('')
@@ -63,10 +67,17 @@ export function useMonitor(startInDemo = false) {
     setRun({ kind, phase, driver, frames: [] })
   }
 
+  function cancel() {
+    if (!run) return
+    stopReader.current()
+    setRun(null)
+  }
+
   useLayoutEffect(() => {
     let raf = 0, lastDisplay = -Infinity, lastScan = -Infinity
     let previous = history.current.at(-1)?.t
     let stopped = false
+    stopReader.current = () => { stopped = true }
 
     function disconnect(message: string) {
       stopped = true
@@ -75,10 +86,12 @@ export function useMonitor(startInDemo = false) {
       setError(message + (run ? ' Measurement canceled.' : ''))
     }
     function onDisconnect(e: GamepadEvent) {
-      if (e.gamepad.index === device?.index) disconnect('Device disconnected.')
+      if (!stopped && device && e.gamepad?.index === device.index && padName(e.gamepad) === device.id) {
+        disconnect('Device disconnected.')
+      }
     }
     function onVisibility() {
-      if (document.hidden && run) {
+      if (!stopped && document.hidden && run) {
         stopped = true
         setRun(null)
         setError('Measurement canceled because the tab was hidden.')
@@ -97,7 +110,7 @@ export function useMonitor(startInDemo = false) {
         }
       } catch (e) {
         const message = (e as Error).message
-        if (!apiError) setApiError(message)
+        if (apiError !== message) setApiError(message)
         if (device && !demoMode) return disconnect('Device unavailable.')
       }
       if (t - lastScan >= 250) {
@@ -106,7 +119,7 @@ export function useMonitor(startInDemo = false) {
         if (list.length !== pads.length || list.some((d, i) => !sameDevice(d, pads[i]))) setPads(list)
         const target = auto.current
         if (target !== 'manual' && list.length && (!device || demoMode)) {
-          const candidates = target === 'discover' ? connected : connected.filter(p => describe(p).id === target.id)
+          const candidates = target === 'discover' ? connected : connected.filter(p => padName(p) === target.id)
           const valid = candidates.filter(p => validAxes(p.axes))
           if (valid.length && (target === 'discover' || candidates.length === 1)) {
             select(describe(valid.find(p => p.axes.length >= 4) ?? valid[0]))
@@ -130,7 +143,8 @@ export function useMonitor(startInDemo = false) {
       if (previous === t) return
       if (previous !== undefined && (t < previous || t - previous > maxGapMs)) {
         history.current = []
-        if (run) {
+        if (run?.frames.length) {
+          stopped = true
           setRun(null)
           setError('Measurement canceled due to a gap in browser samples.')
           return
@@ -157,6 +171,7 @@ export function useMonitor(startInDemo = false) {
       run.frames.push(sample)
       const elapsed = t - run.frames[0].t
       if (elapsed < durations[run.kind] * 1000) return
+      stopped = true
       setRun(null)
       try {
         const result: Result = {
@@ -175,6 +190,7 @@ export function useMonitor(startInDemo = false) {
     window.addEventListener('gamepaddisconnected', onDisconnect)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
+      stopped = true
       cancelAnimationFrame(raf)
       window.removeEventListener('gamepaddisconnected', onDisconnect)
       document.removeEventListener('visibilitychange', onVisibility)
@@ -183,7 +199,7 @@ export function useMonitor(startInDemo = false) {
 
   const elapsed = run?.frames.length ? (frame.t - run.frames[0].t) / 1000 : 0
   return { device, demoMode, source, pads, frame, history: history.current, mapping, reversedAxes, saveMapping, apiError, error,
-    ready, needsMapping, select, results, start, run, elapsed, cancel: () => setRun(null), dismiss: () => setError('') } as const
+    ready, needsMapping, select, results, start, run, elapsed, cancel, dismiss: () => setError('') } as const
 }
 
 export type Monitor = ReturnType<typeof useMonitor>

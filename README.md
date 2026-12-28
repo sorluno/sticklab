@@ -11,7 +11,7 @@
 - Axis names, device identifiers, decimal points and the JSON and CSV formats stay consistent across languages. For example, «До» and «После» are exported as `Before` and `After`.
 - Use the arrow keys on a landing page stick and Escape to reset. Pause the signal history, focus the chart and use the arrows to move in 0.1 s steps. Home and End go to the ends of the available window. Escape exits the expanded chart.
 
-StickLab is a local, read-only browser tool for inspecting FPV and RC radio outputs exposed as gamepad axes. One RadioMaster Pocket running EdgeTX was tested over USB on Windows. The browser reported eight axes. Detection, manual mapping, live monitoring, all four diagnostics, result export and physical USB reconnection were exercised. Other devices, operating systems and browser combinations remain unverified.
+StickLab is a local, read-only browser tool for inspecting FPV and RC radio outputs exposed as gamepad axes. The v0.2.0 hardware checks used one RadioMaster Pocket running EdgeTX over USB on Windows. The browser reported eight axes. Detection, manual mapping, live monitoring, all four diagnostics, result export and physical USB reconnection were exercised. The v0.3.0-dev build still needs its own physical acceptance run.
 
 The app reads the Gamepad API, draws positions and traces on Canvas and calculates measurements locally. It has no backend, accounts, telemetry, external font requests or AI services. It never writes to the radio.
 
@@ -40,6 +40,20 @@ pnpm preview
 ```
 
 Vitest uses synthetic fixtures for the calculations and jsdom for React integration tests with a simulated Gamepad API. No automated test requires a radio. The production build creates both the standalone HTML and a static site in `dist/`. Serve only `dist/` for a static deployment.
+
+### Optional browser checks
+
+These scripts use a separate Playwright installation available to Node and Microsoft Edge (or set `CHANNEL` to an installed Playwright Chromium channel). Both inject a simulated Gamepad API before the app loads. No measurements from these runs should be used as evidence about hardware.
+
+```sh
+pnpm build
+node scripts/e2e.cjs
+node scripts/soak.cjs dist/StickLab.html 1800
+pnpm build:pages
+node scripts/e2e.cjs --pages
+```
+
+The end-to-end checks serve the current build on loopback and also open the offline file. The soak test runs in real time, logs every 30 seconds, measures JS heap after forced garbage collection every minute and simulates reconnects every five minutes. Pass a new file path after the duration to save the JSON lines outside `dist/`. The reported rates count calls to the simulated API and chart draws. They do not measure USB polling or physical display refresh.
 
 ### GitHub Pages
 
@@ -93,7 +107,9 @@ Values use the browser's normalized scale of −1 to +1. The tests have fixed du
 
 ### Validation scope
 
-On one physical Pocket, all four mapped channels reached both endpoints. Eight Before recordings survived USB reconnection. The operator repeated center and jitter checks without changing calibration. All 14 comparable metrics matched at full exported precision. JSON and CSV agreed across all 60 metric rows in the ten recordings. This checks repeatability. Real calibration effectiveness, long-term drift and nonzero physical changes remain unverified. Demo and comparison were also exercised on an iPhone.
+**v0.3.0-dev engineering audit.** The automated suite covers queued frames during source changes, cancellation and completion, delayed disconnect events, reconnects, English and Russian status messages, and CSV and JSON handling. Independent reference cases check all four diagnostics and signed differences using unrounded values. The formulas and file formats are unchanged. The [development plan](PLAN.md) tracks synthetic load testing and physical acceptance separately.
+
+**v0.2.0 hardware baseline.** On one physical Pocket, all four mapped channels reached both endpoints. Eight Before recordings survived USB reconnection. The operator repeated center and jitter checks without changing calibration. All 14 comparable metrics matched at full exported precision. JSON and CSV agreed across all 60 metric rows in the ten recordings. This checks repeatability. Real calibration effectiveness, long-term drift and nonzero physical changes remain unverified. Demo and comparison were also exercised on an iPhone.
 
 ## Export and privacy
 

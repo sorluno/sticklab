@@ -7,6 +7,14 @@
 - Added keyboard controls for the landing sticks and signal history. Improved narrow-screen comparisons and distinguished demo instructions from manual calibration in EdgeTX.
 - Preserved the measurement algorithms, axis identifiers, entry URLs and JSON/CSV formats. Physical validation of this build is pending.
 
+### Engineering audit
+
+- Stop queued animation frames from writing to a new source's history, saving a canceled recording or saving the same result twice.
+- Ignore delayed disconnects from a different device in a reused slot. Handle missing axes on disconnect and filter invalid controller names and indices.
+- Reset stale history after a pause without canceling a new test before its first sample. A gap over 500 ms during recording still cancels the test.
+- Keep the tab title, API errors, reconnection notices and cancellation status consistent with the current input in both languages.
+- Avoid rebuilding the comparison view for every live frame. Added independent measurement fixtures, export safety checks and optional browser and load tests.
+
 ## 0.2.0 - 2026-12-26
 
 - Added an English landing page with interactive stick previews, seven feature examples and direct app and demo links. Standalone HTML still opens the monitor.

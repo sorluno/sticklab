@@ -60,6 +60,15 @@ it('ignores a malformed controller with no axis array', () => {
   expect(readPads({ getGamepads: () => [pad as Gamepad] })).toEqual([])
 })
 
+it('rejects invalid controller metadata without losing a valid unnamed gamepad', () => {
+  const valid = { connected: true, index: 0, id: '', axes: [0, 0, 0, -1] }
+  const invalid = [
+    { ...valid, id: { label: 'Not a gamepad ID' } },
+    ...[-1, NaN, 1.5].map(index => ({ ...valid, index })),
+  ] as unknown as Gamepad[]
+  expect(readPads({ getGamepads: () => [...invalid, null, valid] })).toEqual([valid])
+})
+
 it('rejects empty or incomplete raw data in both formats', () => {
   for (const csv of [false, true]) {
     expect(() => trace([], 'Test', 'Synthetic', mapping, csv)).toThrow()

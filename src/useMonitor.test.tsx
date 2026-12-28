@@ -110,6 +110,15 @@ function tick(step = 100) {
   act(() => callback(clock))
 }
 
+// Model a queued rAF delivered before React flushes the current state updates.
+function queuedFrame(step: number) {
+  clock += step
+  const task = callbacks.entries().next().value
+  if (!task) return
+  callbacks.delete(task[0])
+  task[1](clock)
+}
+
 function connect(pad = radio) {
   pads = [pad]
   tick(250)
@@ -227,6 +236,110 @@ it('does not silently follow a different controller in the same slot', () => {
   expect(monitor.mapping).toEqual(mapping)
   expect(monitor.needsMapping).toBe(true)
   expect(monitor.ready).toBe(false)
+})
+
+it('ignores a late disconnect event for a previous occupant of the same slot', () => {
+  const replacement = { ...radio, id: 'Other radio' }
+  connect()
+  pads = [replacement]
+  tick()
+  act(() => monitor.select(describe(replacement)))
+  tick()
+  start()
+  act(() => { window.dispatchEvent(Object.assign(new Event('gamepaddisconnected'), { gamepad: radio })) })
+  expect(monitor.device?.id).toBe(replacement.id)
+  finish()
+  expect(monitor.results[0].device).toBe(replacement.id)
+})
+
+it('can process a matching disconnect when an adapter no longer exposes axes', () => {
+  connect()
+  start()
+  pads = []
+  const gamepad = { id: radio.id, index: radio.index, connected: false }
+  act(() => { window.dispatchEvent(Object.assign(new Event('gamepaddisconnected'), { gamepad })) })
+  expect(monitor.device).toBeNull()
+  expect(monitor.run).toBeNull()
+  expect(monitor.results).toHaveLength(0)
+})
+
+it('waits for explicit selection when two reconnect candidates share a name', () => {
+  connect()
+  start()
+  pads = []
+  tick()
+  const other = { ...radio, index: 1, axes: [.125, 0, -1, 0] }
+  pads = [radio, other]
+  tick(300)
+  expect(monitor.device).toBeNull()
+  expect(monitor.pads).toHaveLength(2)
+  act(() => monitor.select(describe(other)))
+  tick()
+  expect(monitor.needsMapping).toBe(true)
+  expect(monitor.history.map(f => f.axes)).toEqual([other.axes])
+  expect(monitor.results).toHaveLength(0)
+})
+
+it('keeps only the current 30-second raw window and restarts it after an idle gap', () => {
+  connect()
+  for (let i = 0; i < 125; i++) tick(250)
+  expect(monitor.history).toHaveLength(121)
+  expect(monitor.history[0].t).toBe(clock - 30_000)
+  tick(501)
+  expect(monitor.history).toEqual([{ t: clock, axes: radio.axes }])
+})
+
+it('does not count an idle gap before the first recorded sample as a measurement gap', () => {
+  connect()
+  act(() => monitor.saveMapping(mapping))
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+  tick(1200)
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(false)
+  act(() => monitor.start('Center offset', 'Before', 'Roll'))
+  tick(16)
+  expect(monitor.run?.frames).toHaveLength(1)
+  expect(monitor.history).toHaveLength(1)
+  finish()
+  expect(monitor.results[0].durationMs).toBe(5000)
+})
+
+it('commits only once if two animation frames arrive before React commits completion', () => {
+  connect()
+  start()
+  for (let i = 0; i < 19; i++) tick(250)
+  act(() => {
+    queuedFrame(250)
+    queuedFrame(16)
+  })
+  expect(monitor.run).toBeNull()
+  expect(monitor.results).toHaveLength(1)
+  expect(monitor.results[0].durationMs).toBe(5000)
+  tick()
+})
+
+it('cannot save a measurement canceled just before the last scheduled frame', () => {
+  connect()
+  start()
+  for (let i = 0; i < 19; i++) tick(250)
+  act(() => {
+    monitor.cancel()
+    queuedFrame(250)
+  })
+  expect(monitor.results).toHaveLength(0)
+  tick()
+})
+
+it('cannot write a queued demo sample into the new gamepad trace', () => {
+  act(() => root.render(<Probe key="manual" demoOnly/>))
+  connect()
+  act(() => {
+    monitor.select(describe(radio))
+    queuedFrame(16)
+  })
+  tick()
+  expect(monitor.source).toBe('Gamepad')
+  expect(monitor.history).toHaveLength(1)
+  expect(monitor.history[0].axes).toEqual(radio.axes)
 })
 
 it('detects removal by polling and preserves the last completed result for export', () => {
@@ -403,7 +516,8 @@ it('distinguishes the previous recording during repeat, cancel and retry', () =>
     start()
     tick(501)
     render()
-    expect(view.querySelector('[role=status]')?.textContent).toContain('interrupted')
+    expect(monitor.error).toContain('Measurement canceled due to a gap')
+    expect(view.querySelector('[role=status]')?.textContent).toContain('Check the alert above')
     expect(monitor.results).toHaveLength(2)
   } finally { act(() => ui.unmount()) }
 })

@@ -12,11 +12,16 @@ export function readPads(nav: { getGamepads?: () => (Pad | null)[] }) {
   } catch {
     throw Error('Gamepad access blocked. Open StickLab in a top-level tab and check browser permissions.')
   }
-  return pads.filter((p): p is Pad => !!p?.connected && Array.isArray(p.axes))
+  return pads.filter((p): p is Pad => !!p?.connected && typeof p.id === 'string' &&
+    Number.isSafeInteger(p.index) && p.index >= 0 && Array.isArray(p.axes))
+}
+
+export function padName(pad: Pick<Pad, 'id'>) {
+  return pad.id || 'Unnamed gamepad'
 }
 
 export function describe(pad: Pad): Device {
-  return { id: pad.id || 'Unnamed gamepad', index: pad.index, count: pad.axes.length }
+  return { id: padName(pad), index: pad.index, count: pad.axes.length }
 }
 
 export function sameDevice(a: Device, b: Device) {

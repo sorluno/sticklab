@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { ArrowLeftRight, ChevronRight, CircleDot, ClipboardList, FlaskConical, GitCompareArrows, Move, Play, Square, Waves } from 'lucide-react'
 import { changes, channels, comparable, kinds, type Channel, type Kind, type Phase, type Result } from './analysis'
 import { durations, type Monitor } from './useMonitor'
@@ -64,7 +64,8 @@ export function Diagnostics({ m, compare }: { m: Monitor; compare: (before?: Res
   const [kind, setKind] = useState<Kind>(m.run?.kind ?? kinds[0])
   const [phase, setPhase] = useState<Phase>(m.run?.phase ?? 'Before')
   const [driver, setDriver] = useState<Channel>(m.run?.driver ?? 'Roll')
-  const [canceled, setCanceled] = useState(false)
+  const [canceledInput, setCanceled] = useState<Pick<Monitor, 'device' | 'mapping'> | null>(null)
+  const canceled = canceledInput?.device === m.device && canceledInput.mapping === m.mapping
   const matches = (r: Result) => r.kind === kind && (kind !== kinds[3] || r.driver === driver) &&
     r.device === m.device?.id && r.source === m.source &&
     channels.every(c => m.mapping[c] === r.mapping[c])
@@ -77,7 +78,7 @@ export function Diagnostics({ m, compare }: { m: Monitor; compare: (before?: Res
         <div className="head"><h2><FlaskConical/>{d.title}</h2></div>
         {kinds.map((name, i) => {
           const Icon = symbols[i]
-          return <button key={name} disabled={!!m.run} aria-pressed={kind === name} onClick={() => { setCanceled(false); setKind(name) }}>
+          return <button key={name} disabled={!!m.run} aria-pressed={kind === name} onClick={() => { setCanceled(null); setKind(name) }}>
             <Icon/>{d.kinds[name]}<ChevronRight/>
           </button>
         })}
@@ -86,7 +87,7 @@ export function Diagnostics({ m, compare }: { m: Monitor; compare: (before?: Res
         <div className="head"><h2>{d.kinds[kind]}</h2><span className="counter">{durations[kind]} {d.seconds}</span></div>
         <Assistant demo={m.demoMode} before={before} paired={paired}/>
         <p>{m.demoMode ? d.synthetic : d.instructions[kind]}</p>
-        <div className="fields" onChange={() => setCanceled(false)}>
+        <div className="fields" onChange={() => setCanceled(null)}>
           <label>{d.calibration}
             <Select label={d.phaseLabel} value={phase} disabled={!!m.run} onChange={v => setPhase(v as Phase)}>
               <option value="Before">{d.phase.Before}</option><option value="After">{d.phase.After}</option>
@@ -97,8 +98,8 @@ export function Diagnostics({ m, compare }: { m: Monitor; compare: (before?: Res
               {channels.map(c => <option key={c}>{c}</option>)}
             </Select>
           </label>}
-          {m.run ? <button key="cancel" onClick={() => { setCanceled(true); m.cancel() }}><Square/>{d.cancel} · {Math.max(0, durations[kind] - m.elapsed).toFixed(1)} {d.seconds}</button>
-            : <button key="start" className="primary" disabled={!m.ready} onClick={() => { setCanceled(false); m.start(kind, phase, driver) }}>
+          {m.run ? <button key="cancel" onClick={() => { setCanceled({ device: m.device, mapping: m.mapping }); m.cancel() }}><Square/>{d.cancel} · {Math.max(0, durations[kind] - m.elapsed).toFixed(1)} {d.seconds}</button>
+            : <button key="start" className="primary" disabled={!m.ready} onClick={() => { setCanceled(null); m.start(kind, phase, driver) }}>
               <Play/>{m.demoMode ? d.startDemo : d.start}</button>}
         </div>
         <progress aria-label={d.progress} max={durations[kind]} value={Math.max(0,m.elapsed)}/>
@@ -120,7 +121,8 @@ export function Diagnostics({ m, compare }: { m: Monitor; compare: (before?: Res
   </>
 }
 
-export function Compare({ results, go, initialBefore = '', demo = false }: {
+// Completed results do not change with each live monitor frame.
+export const Compare = memo(function Compare({ results, go, initialBefore = '', demo = false }: {
   results: Result[]; go: () => void; initialBefore?: string; demo?: boolean
 }) {
   const { d, describeResult } = useResultLabels()
@@ -150,4 +152,4 @@ export function Compare({ results, go, initialBefore = '', demo = false }: {
       {results.map(r => <details key={r.timestamp}><summary>{d.phase[r.phase]} · {describeResult(r)}</summary><DataTable result={r}/></details>)}
     </details>}
   </section>
-}
+})
