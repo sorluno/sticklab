@@ -102,7 +102,7 @@ function App() {
       {page === 'Compare' && <Compare key={m.source} demo={m.demoMode} initialBefore={beforeId} results={m.results} go={openDiagnostics}/>}
       <footer>
         <span><ShieldCheck/>{app.privacy}</span>
-        <span>{m.run ? app.recording + ' · ' + t.diagnostics.kinds[m.run.kind] : preview ? 'StickLab Preview' : 'StickLab v0.3.0-dev'}</span>
+        <span>{m.run ? app.recording + ' · ' + t.diagnostics.kinds[m.run.kind] : preview ? 'StickLab Preview' : 'StickLab v0.3.0'}</span>
       </footer>
     </main>
     {dialog && <Dialogs name={dialog} m={m} close={() => open(null)}/>}

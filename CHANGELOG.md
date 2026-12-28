@@ -1,11 +1,17 @@
 # Changelog
 
-## Unreleased · 0.3.0-dev
+## 0.3.0 (pending publication)
 
 - Added English and Russian to the landing page, tool and offline HTML. Language switches preserve the current session. Only the language preference persists across visits.
 - Highlighted Before/After and radio connection requirements on the first screen. Kept one interactive synthetic monitor and replaced the illustrative improvement with two equivalent synthetic runs.
 - Added keyboard controls for the landing sticks and signal history. Improved narrow-screen comparisons and distinguished demo instructions from manual calibration in EdgeTX.
-- Preserved the measurement algorithms, axis identifiers, entry URLs and JSON/CSV formats. Physical validation of this build is pending.
+- Preserved the measurement algorithms, axis identifiers, entry URLs and JSON/CSV formats.
+
+### Hardware validation
+
+- Verified Mode 2, AETR, cancellation, physical USB reconnection and mapping confirmation on one RadioMaster Pocket. All 30 Before/After metrics matched across reconnection without recalibration.
+- Checked 19 recordings against 126 CSV metric rows. The manual Yaw series found no difference in settled mean offset between five releases from each side.
+- Verified physical history exports, chart pause and resume, switching languages during capture and offline recording. The maintainer tested the preview in Safari and X on iPhone without reproducing the reported demo issue.
 
 ### Engineering audit
 

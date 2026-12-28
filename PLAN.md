@@ -1,6 +1,6 @@
 # StickLab development plan
 
-## v0.3.0 · local candidate
+## v0.3.0 · local release preparation
 
 - [x] Establish a clean v0.2.0 baseline (53 tests and production build). Review product feedback.
 - [x] Add shared EN/RU resources, a persistent local preference and accessible switches on both entry points. Keep data keys, URLs and export formats stable.
@@ -17,11 +17,19 @@
 - [x] Complete a 30-minute synthetic Edge run with five reconnects on the audit build. One interval exceeded 500 ms. The cause was undetermined. Keep the active measurement gap safeguard.
 - [x] Repeat the 30-minute run on the final standalone build. All five simulated reconnects succeeded. Edge recorded 258,573 Gamepad API calls, 51,775 chart draws and no page or console errors. The longest observed gap was 121 ms. The final 30-second trace contained 4,320 ordered samples with eight finite axis values each.
 
-### Physical acceptance pending
+### Physical acceptance · local build 40ab3ae
 
-- [ ] Check both languages on iPhone Safari and in the X browser, including touch interaction, reload and downloads.
-- [ ] Confirm physical Pocket AETR and endpoints, validate all four test types, reconnect during a run and confirm the mapping again. Verify export and comparison against the same session.
-- [ ] Before any recalibration, record resting Yaw and ten unassisted releases from each side manually. Compare the spread. No automatic calibration or new return test in this version.
+- [x] Verify eight axes, Mode 2 AETR, endpoints, manual cancellation and interruption during recording on one physical Pocket. Confirm four retained results and reapply the mapping after USB reconnection.
+- [x] Repeat the four diagnostics without recalibration. Verify all 30 deltas and reconcile 126 CSV rows with 19 JSON results across two sessions.
+- [x] Complete the agreed shorter manual Yaw series with a baseline and five releases per side. All settled means matched. Return dynamics and calibration effects remain untested.
+
+### Final acceptance
+
+- [x] Maintainer confirmed iPhone Safari and X preview checks. The demo issue did not recur. Its cause is still unknown.
+- [x] Record and export with a physical Pocket offline. Check trace timestamps and confirm 4,187 matching samples across eight axes in overlapping JSON and CSV windows.
+- [x] Verify chart pause, resume, 5/10/30-second windows and console during physical input. Switch RU to EN during a recording and verify all 11 prior results remain unchanged.
+- [x] Run all 82 tests, type checking and browser checks for local and Pages builds, including offline HTML. Verify release checksums and compare the standalone file with the tested build after normalizing the version label.
+- [ ] After approval, publish v0.3.0 and verify the live site and downloadable artifacts.
 
 ## v0.2.0 history
 

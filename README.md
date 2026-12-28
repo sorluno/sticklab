@@ -1,17 +1,17 @@
 # StickLab
 
-[Website](https://sorluno.github.io/sticklab/) · [Launch StickLab](https://sorluno.github.io/sticklab/?app) · [Try Demo](https://sorluno.github.io/sticklab/?demo) · [Download standalone HTML](https://github.com/sorluno/sticklab/releases/download/v0.2.0/StickLab.html)
+[Website](https://sorluno.github.io/sticklab/) · [Launch StickLab](https://sorluno.github.io/sticklab/?app) · [Try Demo](https://sorluno.github.io/sticklab/?demo) · [Latest published standalone HTML](https://github.com/sorluno/sticklab/releases/latest/download/StickLab.html)
 
-**Stable release: v0.2.0.** The links above point to the published version. This branch prepares **v0.3.0-dev**. See the [release notes](CHANGELOG.md) and [development plan](PLAN.md).
+**Source version v0.3.0.** The links above point to the published builds, which can differ from this checkout. See the [release notes](RELEASE_NOTES.md), [changelog](CHANGELOG.md) and [development plan](PLAN.md).
 
-### Language and controls in the development build
+### Language and controls
 
 - Choose **EN** or **RU** on the landing page or in the tool. English is the default. Changing the language keeps your current recording, mapping, results and comparison open.
 - Only the language preference is written to local storage (`sticklab.language`). The website and standalone file may have separate preferences. When storage is blocked, the switch still works until navigation or reload. Export your measurements before leaving the tab.
 - Axis names, device identifiers, decimal points and the JSON and CSV formats stay consistent across languages. For example, «До» and «После» are exported as `Before` and `After`.
 - Use the arrow keys on a landing page stick and Escape to reset. Pause the signal history, focus the chart and use the arrows to move in 0.1 s steps. Home and End go to the ends of the available window. Escape exits the expanded chart.
 
-StickLab is a local, read-only browser tool for inspecting FPV and RC radio outputs exposed as gamepad axes. The v0.2.0 hardware checks used one RadioMaster Pocket running EdgeTX over USB on Windows. The browser reported eight axes. Detection, manual mapping, live monitoring, all four diagnostics, result export and physical USB reconnection were exercised. The v0.3.0-dev build still needs its own physical acceptance run.
+StickLab is a local, read-only browser tool for inspecting FPV and RC radio outputs exposed as gamepad axes. The local v0.3.0-dev build passed the [physical checks](#validation-scope) on one RadioMaster Pocket running EdgeTX over USB on Windows.
 
 The app reads the Gamepad API, draws positions and traces on Canvas and calculates measurements locally. It has no backend, accounts, telemetry, external font requests or AI services. It never writes to the radio.
 
@@ -107,7 +107,13 @@ Values use the browser's normalized scale of −1 to +1. The tests have fixed du
 
 ### Validation scope
 
-**v0.3.0-dev engineering audit.** The automated suite covers queued frames during source changes, cancellation and completion, delayed disconnect events, reconnects, English and Russian status messages, and CSV and JSON handling. Independent reference cases check all four diagnostics and signed differences using unrounded values. The formulas and file formats are unchanged. The [development plan](PLAN.md) tracks synthetic load testing and physical acceptance separately.
+**v0.3.0-dev physical checks (40ab3ae).** The browser detected eight axes. Mode 2 matched Roll A0, Pitch A1, Throttle A2 and Yaw A3 on this profile. All four channels reached both endpoints. Manual cancellation and unplugging during capture discarded the incomplete runs. Four completed results survived reconnection. Recording required confirmation of the mapping again.
+
+All four diagnostics were repeated after USB reconnection without recalibration. All 30 paired metrics matched at exported precision. A separate manual series used one resting baseline and five unassisted Yaw releases from each side at minimum throttle. The five-second mean offset was approximately +0.00049 in all 11 runs. Across both sessions, JSON and CSV agreed on all 126 metric rows from 19 recordings. These observations describe settled browser output on one radio. They do not establish return speed, calibration effectiveness or a tolerance for other radios.
+
+Follow-up checks covered live chart pause and resume, 5/10/30-second windows and physical axis history exports. All 4,187 overlapping trace samples matched across eight axes. A switch from Russian to English during capture preserved all 11 prior results and added one recording. The standalone file also recorded and exported a physical measurement with browser networking disabled. The maintainer verified the preview on iPhone in Safari and the X in-app browser. The previously reported demo issue did not recur.
+
+**v0.3.0 engineering audit.** The automated suite covers queued frames during source changes, cancellation and completion, delayed disconnect events, reconnects, English and Russian status messages, and CSV and JSON handling. Independent reference cases check all four diagnostics and signed differences using unrounded values. The formulas and file formats are unchanged. The [development plan](PLAN.md) tracks synthetic load testing and physical acceptance separately.
 
 **v0.2.0 hardware baseline.** On one physical Pocket, all four mapped channels reached both endpoints. Eight Before recordings survived USB reconnection. The operator repeated center and jitter checks without changing calibration. All 14 comparable metrics matched at full exported precision. JSON and CSV agreed across all 60 metric rows in the ten recordings. This checks repeatability. Real calibration effectiveness, long-term drift and nonzero physical changes remain unverified. Demo and comparison were also exercised on an iPhone.
 
